@@ -24,15 +24,7 @@ import org.koin.core.component.get
 import org.koin.core.component.inject
 import java.text.Collator
 
-data class AppCategory(
-    /**
-     * Stable identifier, derived from the (case-insensitive) label.
-     */
-    val key: String,
-    val label: String,
-    val apps: List<Application>,
-    val isOther: Boolean = false,
-)
+internal typealias AppCategory = CategoryGroup<Application>
 
 /**
  * Groups all visible apps into categories:
@@ -42,7 +34,7 @@ data class AppCategory(
  * Sections with the same name (e.g. a tag "Games" and the Android category "Games") are merged.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
-class AppCategoriesVM : ViewModel(), KoinComponent {
+internal class AppCategoriesVM : ViewModel(), KoinComponent {
 
     private val searchService: SearchService by inject()
     private val searchableRepository: SavableSearchableRepository by inject()
@@ -80,47 +72,22 @@ class AppCategoriesVM : ViewModel(), KoinComponent {
         // Private space apps are deliberately left out, as they are meant to stay out of sight.
         val apps = (allApps.standardProfileApps + allApps.workProfileApps)
             .filter { it.key !in hidden }
-        groupApps(apps, tags)
+        val collator = Collator.getInstance()
+        groupIntoCategories(
+            items = apps,
+            keyOf = { it.key },
+            tagsOf = { tags[it.key].orEmpty() },
+            categoryOf = { categoryTitle(it.category) },
+            otherLabel = context.getString(R.string.app_categories_other),
+            labelComparator = { a, b -> collator.compare(a, b) },
+            itemComparator = { a, b ->
+                collator.compare(a.labelOverride ?: a.label, b.labelOverride ?: b.label)
+            },
+        )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
-    private fun groupApps(
-        apps: List<Application>,
-        tags: Map<String, List<String>>,
-    ): List<AppCategory> {
-        val otherLabel = context.getString(R.string.app_categories_other)
-        // Insertion order of apps is preserved, so apps stay sorted as getAllApps() returns them.
-        val groups = linkedMapOf<String, Pair<String, MutableList<Application>>>()
-        val other = mutableListOf<Application>()
-
-        fun add(label: String, app: Application) {
-            val key = label.trim().lowercase()
-            val list = groups.getOrPut(key) { label.trim() to mutableListOf() }.second
-            if (list.none { it.key == app.key }) list.add(app)
-        }
-
-        for (app in apps) {
-            val appTags = tags[app.key]
-            when {
-                !appTags.isNullOrEmpty() -> appTags.forEach { add(it, app) }
-                app.category != ApplicationInfo.CATEGORY_UNDEFINED -> {
-                    val title = ApplicationInfo.getCategoryTitle(context, app.category)
-                    if (title != null) add(title.toString(), app) else other.add(app)
-                }
-
-                else -> other.add(app)
-            }
-        }
-
-        val collator = Collator.getInstance()
-        val result = groups.map { (key, value) ->
-            AppCategory(key = key, label = value.first, apps = value.second)
-        }.sortedWith { a, b -> collator.compare(a.label, b.label) }
-
-        return if (other.isEmpty()) result else result + AppCategory(
-            key = "\u0000other",
-            label = otherLabel,
-            apps = other,
-            isOther = true,
-        )
+    private fun categoryTitle(category: Int): String? {
+        if (category == ApplicationInfo.CATEGORY_UNDEFINED) return null
+        return ApplicationInfo.getCategoryTitle(context, category)?.toString()
     }
 }

@@ -84,7 +84,7 @@ internal object AppCategoriesComponent : ScaffoldComponent() {
                 for (category in categories.orEmpty()) {
                     GridResults(
                         key = "category-${category.key}",
-                        items = category.apps,
+                        items = category.items,
                         before = {
                             Text(
                                 text = category.label,
