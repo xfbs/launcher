@@ -10,6 +10,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import de.mm20.launcher2.preferences.ui.UiSettings
+import de.mm20.launcher2.profiles.ProfileManager
+import de.mm20.launcher2.profiles.withoutLockedProfiles
 import de.mm20.launcher2.searchable.PinnedLevel
 import de.mm20.launcher2.services.favorites.FavoritesService
 import de.mm20.launcher2.ui.launcher.search.common.grid.SearchResultGrid
@@ -26,6 +28,7 @@ class FavoritesPartProvider : PartProvider, KoinComponent {
     private val favoritesService: FavoritesService by inject()
     private val widgetRepository: WidgetRepository by inject()
     private val uiSettings: UiSettings by inject()
+    private val profileManager: ProfileManager by inject()
 
     override fun getRanking(context: Context): Flow<Int> = flow {
         emit(Int.MAX_VALUE)
@@ -48,7 +51,7 @@ class FavoritesPartProvider : PartProvider, KoinComponent {
                 excludeTypes = if (excludeCalendar) listOf("calendar", "tag") else listOf("tag"),
                 minPinnedLevel = PinnedLevel.FrequentlyUsed,
                 limit = columns * dockRows
-            )
+            ).withoutLockedProfiles(profileManager)
         }.collectAsState(emptyList())
 
 

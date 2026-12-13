@@ -1,5 +1,7 @@
 package de.mm20.launcher2.ui.common
 
+import de.mm20.launcher2.profiles.ProfileManager
+import de.mm20.launcher2.profiles.withoutLockedProfiles
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import de.mm20.launcher2.data.customattrs.CustomAttributesRepository
@@ -30,6 +32,7 @@ abstract class FavoritesVM : ViewModel(), KoinComponent {
     private val favoritesService: FavoritesService by inject()
     internal val widgetRepository: WidgetRepository by inject()
     private val customAttributesRepository: CustomAttributesRepository by inject()
+    private val profileManager: ProfileManager by inject()
     internal val settings: FavoritesSettings by inject()
 
     val selectedTag = MutableStateFlow<String?>(null)
@@ -100,7 +103,7 @@ abstract class FavoritesVM : ViewModel(), KoinComponent {
                 .withCustomLabels(customAttributesRepository)
                 .map { it.sortedBy { it } }
         }
-    }.shareIn(viewModelScope, SharingStarted.WhileSubscribed(), replay = 1)
+    }.withoutLockedProfiles(profileManager).shareIn(viewModelScope, SharingStarted.WhileSubscribed(), replay = 1)
 
 
     fun selectTag(tag: String?) {

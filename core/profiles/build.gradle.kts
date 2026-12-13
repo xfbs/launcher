@@ -54,4 +54,6 @@ dependencies {
     implementation(project(":core:base"))
     implementation(project(":core:ktx"))
     implementation(project(":core:permissions"))
+
+    testImplementation(libs.bundles.tests)
 }

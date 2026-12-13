@@ -70,6 +70,15 @@ class ProfileManager(
         }
     }
 
+    /**
+     * User handles of all profiles that are currently locked
+     */
+    val lockedUsers: Flow<Set<UserHandle>> = profileMap.map {
+        it.values.mapNotNullTo(mutableSetOf()) {
+            if (it.state.locked) it.profile.userHandle else null
+        }
+    }
+
     init {
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context?, intent: Intent?) {
