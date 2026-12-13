@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.add
 import androidx.compose.foundation.layout.asPaddingValues
@@ -82,6 +83,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -104,6 +106,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.Velocity
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.times
 import androidx.core.view.WindowInsetsCompat
@@ -1273,9 +1276,29 @@ internal fun LauncherScaffold(
         }
 
 
+        val systemGestureInsets = WindowInsets.systemGestures
+        val excludeLeftEdge = config.swipeRight != null && state.currentProgress == 0f
+        val excludeRightEdge = config.swipeLeft != null && state.currentProgress == 0f
+
         Box(
             modifier = Modifier
                 .fillMaxSize()
+                // Claim the screen edges from the system back gesture while the home page is
+                // showing, so that horizontal swipes starting at the edge open the configured
+                // pages. The default home app is exempt from the system's 200dp exclusion limit.
+                .then(
+                    if (excludeLeftEdge) Modifier.systemGestureExclusion { coords ->
+                        val inset = systemGestureInsets.getLeft(density, LayoutDirection.Ltr)
+                        Rect(0f, 0f, inset.toFloat(), coords.size.height.toFloat())
+                    } else Modifier
+                )
+                .then(
+                    if (excludeRightEdge) Modifier.systemGestureExclusion { coords ->
+                        val inset = systemGestureInsets.getRight(density, LayoutDirection.Ltr)
+                        val width = coords.size.width.toFloat()
+                        Rect(width - inset, 0f, width, coords.size.height.toFloat())
+                    } else Modifier
+                )
                 .hazeSource(hazeState)
                 .nestedScroll(nestedScrollConnection)
                 .draggable2D(
