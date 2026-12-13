@@ -99,10 +99,10 @@ fun AboutSettingsScreen() {
                 Preference(
                     icon = R.drawable.github,
                     title = "GitHub",
-                    summary = "github.com/MM2-0/Kvaesitso",
+                    summary = "github.com/xfbs/launcher",
                     onClick = {
                         context.startActivity(Intent(Intent.ACTION_VIEW).apply {
-                            data = "https://github.com/MM2-0/Kvaesitso".toUri()
+                            data = "https://github.com/xfbs/launcher".toUri()
                         })
                     }
                 )
@@ -113,17 +113,6 @@ fun AboutSettingsScreen() {
                     onClick = {
                         context.startActivity(Intent(Intent.ACTION_VIEW).apply {
                             data = "https://t.me/Kvaesitso".toUri()
-                        })
-                    }
-                )
-                Preference(
-                    icon = R.drawable.fdroid,
-                    title = stringResource(id = R.string.preference_about_fdroid),
-                    summary = "fdroid.mm20.de",
-                    onClick = {
-                        context.startActivity(Intent(Intent.ACTION_VIEW).apply {
-                            data =
-                                "https://fdroid.mm20.de".toUri()
                         })
                     }
                 )
