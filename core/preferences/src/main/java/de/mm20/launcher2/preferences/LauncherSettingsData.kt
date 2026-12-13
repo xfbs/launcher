@@ -152,8 +152,8 @@ data class LauncherSettingsData internal constructor(
     val widgetScreenCount: Int = 1,
 
     val gesturesSwipeDown: GestureAction = GestureAction.Search,
-    val gesturesSwipeLeft: GestureAction = GestureAction.Widgets(),
-    val gesturesSwipeRight: GestureAction = GestureAction.AppCategories,
+    val gesturesSwipeLeft: GestureAction = GestureAction.AppCategories,
+    val gesturesSwipeRight: GestureAction = GestureAction.Widgets(),
     val gesturesSwipeUp: GestureAction = GestureAction.NoAction,
     val gesturesDoubleTap: GestureAction = GestureAction.ScreenLock,
     val gesturesLongPress: GestureAction = GestureAction.NoAction,
