@@ -42,6 +42,9 @@ interface CustomAttrsDao {
     @Query("SELECT `key` FROM CustomAttributes WHERE type = 'tag' AND value = :tag")
     fun getItemsWithTag(tag: String): Flow<List<String>>
 
+    @Query("SELECT * FROM CustomAttributes WHERE type = 'tag'")
+    fun getAllTagAssignments(): Flow<List<CustomAttributeEntity>>
+
     @Transaction
     suspend fun setItemsWithTag(tag: String, items: List<String>) {
         deleteTag(tag)

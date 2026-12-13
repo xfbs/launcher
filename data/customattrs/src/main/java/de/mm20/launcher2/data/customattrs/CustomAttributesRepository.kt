@@ -37,6 +37,12 @@ interface CustomAttributesRepository: Backupable {
 
     fun getAllTags(startsWith: String? = null): Flow<List<String>>
     fun getItemsForTag(tag: String): Flow<List<SavableSearchable>>
+
+    /**
+     * Returns the tags of all tagged items, keyed by item key. Items are not loaded, so this is
+     * cheap to call for many items.
+     */
+    fun getTagsByKey(): Flow<Map<String, List<String>>>
     fun setItemsForTag(tag: String, items: List<SavableSearchable>): Job
     fun addTag(item: SavableSearchable, tag: String)
 
@@ -141,6 +147,13 @@ internal class CustomAttributesRepositoryImpl(
         val dao = appDatabase.customAttrsDao()
         return dao.getItemsWithTag(tag).flatMapLatest {
             searchableRepository.getByKeys(it)
+        }
+    }
+
+    override fun getTagsByKey(): Flow<Map<String, List<String>>> {
+        val dao = appDatabase.customAttrsDao()
+        return dao.getAllTagAssignments().map { assignments ->
+            assignments.groupBy({ it.key }, { it.value })
         }
     }
 
