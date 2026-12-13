@@ -157,6 +157,17 @@ internal fun GesturePreference(
                                     }
                                 )
                             }
+                            if (options.contains(GestureAction.AppCategories::class)) {
+                                GestureItem(
+                                    title = stringResource(R.string.gesture_action_app_categories),
+                                    icon = R.drawable.apps_24px,
+                                    selected = value is GestureAction.AppCategories,
+                                    onClick = {
+                                        onValueChanged(GestureAction.AppCategories, null)
+                                        showSheet = false
+                                    }
+                                )
+                            }
                             if (options.contains(GestureAction.Feed::class)) {
                                 GestureItem(
                                     title = stringResource(R.string.gesture_action_feed),
@@ -399,6 +410,7 @@ private fun getActionLabel(
 ): String {
     return when (action) {
         GestureAction.Feed -> resources.getString(R.string.gesture_action_feed)
+        GestureAction.AppCategories -> resources.getString(R.string.gesture_action_app_categories)
         is GestureAction.Launch -> {
             shortcutOptions.find { it.key == action.key }
                 ?.let { it.labelOverride ?: it.label }

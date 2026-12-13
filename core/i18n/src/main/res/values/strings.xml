@@ -837,6 +837,8 @@
     <string name="gesture_action_power_menu">Power menu</string>
     <string name="gesture_action_recents">Recent apps</string>
     <string name="gesture_action_feed">Feed</string>
+    <string name="gesture_action_app_categories">App categories</string>
+    <string name="app_categories_other">Other</string>
     <string name="gesture_failed_message">You have performed a \"%1$s\" gesture. This gesture is currently set to trigger a \"%2$s\" action. However, the action could not be performed for the following reason:</string>
     <string name="missing_permission_accessibility_gesture_failed">The launcher\'s accessibility service needs to be enabled to perform this action.</string>
     <string name="missing_permission_accessibility_gesture_settings">This action requires the launcher\'s accessibility service to be enabled.</string>

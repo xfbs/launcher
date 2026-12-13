@@ -63,6 +63,7 @@ fun GestureSettingsScreen() {
         add(GestureAction.PowerMenu::class)
         add(GestureAction.Search::class)
         add(GestureAction.Widgets::class)
+        add(GestureAction.AppCategories::class)
         add(GestureAction.Launch::class)
     }
 

@@ -79,6 +79,9 @@ internal data class LauncherApp(
     override val user: UserHandle
         get() = launcherActivityInfo.user
 
+    override val category: Int
+        get() = launcherActivityInfo.applicationInfo.category
+
     private val isMainProfile = launcherActivityInfo.user == Process.myUserHandle()
 
     private val isSystemApp: Boolean =
