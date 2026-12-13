@@ -209,7 +209,10 @@ class ProfileManager(
     }
 
     private fun getProfileStateByUserHandle(userHandle: UserHandle): Profile.State {
-        val locked = !userManager.isUserUnlocked(userHandle)
+        // A paused work profile or a closed private space is in quiet mode. Its apps cannot run,
+        // so treat it as locked even if its storage happens to still be unlocked.
+        val locked = !userManager.isUserUnlocked(userHandle) ||
+                userManager.isQuietModeEnabled(userHandle)
         val hidden = if (isAtLeastApiLevel(36) && locked) {
             launcherApps.getLauncherUserInfo(userHandle)
                 ?.userConfig
